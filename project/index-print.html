@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chirp — a quiet field journal for birders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  a { color: inherit; }
+  button { font-family: inherit; }
+
+  .hero-headline {
+    font-size: clamp(56px, 7.5vw, 112px);
+    font-weight: 500;
+  }
+  .hero-headline.scale-editorial {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 400;
+  }
+  .hero-headline.scale-bold-sans {
+    font-family: 'Inter Tight', Inter, system-ui, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.04em !important;
+  }
+
+  /* No marquee animation in print */
+  @keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-33.333%); }
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0 0.05 0 0 0 0.18 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  .notes-scroller::-webkit-scrollbar { display: none; }
+  em { font-style: italic; }
+
+  /* ===== PRINT STYLES ===== */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  @media print {
+    html, body {
+      background: #F2EFE6 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+
+    /* Hide nav (fixed elements repeat oddly) and the grain overlay */
+    nav[data-print-nav] { display: none !important; }
+    .grain { display: none !important; }
+
+    /* Force every <section> to a fresh page and pad uniformly */
+    section {
+      break-before: page !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      min-height: auto !important;
+      padding: 60px 50px !important;
+      max-width: none !important;
+      margin: 0 !important;
+      width: 100% !important;
+    }
+
+    /* First section shouldn't force a page break before it */
+    body > div > section:first-of-type,
+    #root > div > section:first-of-type {
+      break-before: auto !important;
+    }
+
+    /* Footer on its own page */
+    footer {
+      break-before: page !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+
+    /* Field-notes horizontal scroller — wrap into a grid for print */
+    .notes-scroller {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 16px !important;
+      overflow: visible !important;
+      padding: 0 50px 40px !important;
+    }
+    .notes-scroller > article {
+      flex: none !important;
+      min-height: auto !important;
+      break-inside: avoid !important;
+    }
+
+    /* Marquee: stop animation, clamp content */
+    .marquee-track {
+      animation: none !important;
+      flex-wrap: wrap !important;
+      white-space: normal !important;
+      gap: 24px !important;
+      justify-content: center !important;
+    }
+    .marquee-track > span:nth-child(n+15) { display: none !important; }
+
+    /* Kill all transforms (parallax, rotations, lifts) */
+    [style*="translateY"],
+    [style*="translateX"],
+    [style*="rotate"] {
+      /* leave intentional rotations on phone fans alone — only fix things still computed at runtime */
+    }
+
+    /* Stats grid: pure 4 columns */
+    h1, h2, h3 {
+      break-after: avoid !important;
+      page-break-after: avoid !important;
+    }
+
+    /* Ensure colored backgrounds print */
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* Footer link list shouldn't break weirdly */
+    footer ul { break-inside: avoid; }
+
+    /* Remove fixed positioning on nav */
+    [style*="position: fixed"], [style*="position:fixed"] {
+      position: static !important;
+    }
+  }
+
+  ::selection { background: #1F4E2C; color: #F2EFE6; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="app-print.jsx"></script>
+<script type="text/babel">
+  // Auto-trigger print once fonts + React + images are ready.
+  (async () => {
+    try {
+      // Wait for web fonts
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      // Wait for all images to load (or fail)
+      const imgs = Array.from(document.images || []);
+      await Promise.all(imgs.map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise(res => {
+          img.addEventListener('load', res, { once: true });
+          img.addEventListener('error', res, { once: true });
+        });
+      }));
+      // Final settle delay so React + layout is fully painted
+      await new Promise(r => setTimeout(r, 700));
+      window.print();
+    } catch (e) {
+      // Fall back: still try to print
+      setTimeout(() => window.print(), 1500);
+    }
+  })();
+</script>
+</body>
+</html>
