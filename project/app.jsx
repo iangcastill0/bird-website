@@ -10,7 +10,7 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "showBirdMarquee": true,
   "grainTexture": true,
   "heroHeadline": "Keep a journal\nof every bird\nyou meet.",
-  "heroSub": "Chirp is a quiet field companion for birders. Log sightings, track streaks, and compete with fellow watchers — offline or on the trail."
+  "heroSub": "Pipit is a quiet field companion for birders. Log sightings, track streaks, and compete with fellow watchers — offline or on the trail."
 }/*EDITMODE-END*/;
 
 // ---------- Themes ----------
@@ -114,6 +114,17 @@ function useScrollY() {
   return y;
 }
 
+// Responsive breakpoint hook
+function useWindowWidth() {
+  const [width, setWidth] = useState(window.innerWidth);
+  useEffect(() => {
+    const handler = () => setWidth(window.innerWidth);
+    window.addEventListener('resize', handler);
+    return () => window.removeEventListener('resize', handler);
+  }, []);
+  return width;
+}
+
 // Element-relative scroll progress: 0 when top of el hits bottom of viewport, 1 when bottom hits top
 function useElementProgress(ref) {
   const [p, setP] = useState(0);
@@ -164,6 +175,17 @@ function Reveal({ children, delay = 0, y = 32, className = "" }) {
   );
 }
 
+// Screen → accessible alt text
+const SCREEN_ALTS = {
+  "assets/screen-feed.png": "App feed showing recent sightings",
+  "assets/screen-sighting.png": "Sighting log entry screen",
+  "assets/screen-compete.png": "Competition leaderboard screen",
+  "assets/screen-profile.png": "Profile and life list screen",
+  "assets/screen-map.png": "Map with nearby birding hotspots",
+  "assets/screen-signup.png": "Sign up screen",
+  "assets/screen-signin.png": "Sign in screen",
+};
+
 // ---------- SVG Marks ----------
 const BirdMark = ({ size = 24, color = "currentColor" }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
@@ -201,7 +223,7 @@ function Phone({ src, style = {}, shadow = true, rotate = 0, scale = 1 }) {
         width: "100%", height: "100%", borderRadius: 38, overflow: "hidden",
         background: "#fff", position: "relative",
       }}>
-        <img src={src} alt="" draggable="false" style={{
+        <img src={src} alt={SCREEN_ALTS[src] || ""} draggable="false" style={{
           width: "100%", height: "100%", objectFit: "cover", display: "block",
           userSelect: "none", pointerEvents: "none",
         }}/>
@@ -212,37 +234,116 @@ function Phone({ src, style = {}, shadow = true, rotate = 0, scale = 1 }) {
 
 // ---------- NAV ----------
 function Nav({ t }) {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const openModal = (e) => { e.preventDefault(); setModalOpen(true); };
+  const closeModal = () => { setModalOpen(false); setEmail(""); setSent(false); };
+  const handleSubmit = (e) => { e.preventDefault(); setSent(true); };
+
   return (
-    <nav style={{
-      position: "fixed", top: 0, left: 0, right: 0, zIndex: 50,
-      padding: "20px 40px", display: "flex", alignItems: "center", justifyContent: "space-between",
-      backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
-      background: `color-mix(in oklab, ${t.bg} 72%, transparent)`,
-      borderBottom: `1px solid color-mix(in oklab, ${t.ink} 8%, transparent)`,
-    }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, color: t.primary, fontWeight: 700, letterSpacing: "-0.02em", fontSize: 20 }}>
-        <div style={{
-          width: 32, height: 32, borderRadius: "50%", background: "#fff",
-          display: "grid", placeItems: "center",
-          boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${t.ink} 8%, transparent)`,
-        }}>
-          <BirdMark size={18} color={t.primary}/>
+    <>
+      <nav style={{
+        position: "fixed", top: 0, left: 0, right: 0, zIndex: 50,
+        padding: "20px 40px", display: "flex", alignItems: "center", justifyContent: "space-between",
+        backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
+        background: `color-mix(in oklab, ${t.bg} 72%, transparent)`,
+        borderBottom: `1px solid color-mix(in oklab, ${t.ink} 8%, transparent)`,
+      }}>
+        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} style={{
+          display: "flex", alignItems: "center", gap: 10, color: t.primary,
+          fontWeight: 700, letterSpacing: "-0.02em", fontSize: 20,
+          background: "none", border: "none", cursor: "pointer", padding: 0,
+        }} aria-label="Pipit home">
+          <div style={{
+            width: 32, height: 32, borderRadius: "50%", background: "#fff",
+            display: "grid", placeItems: "center",
+            boxShadow: `inset 0 0 0 1px color-mix(in oklab, ${t.ink} 8%, transparent)`,
+          }}>
+            <BirdMark size={18} color={t.primary}/>
+          </div>
+          Pipit
+        </button>
+        <div style={{ display: "flex", gap: 28, fontSize: 14, color: t.accentText }}>
+          {["Features", "Field notes", "Competitions", "FAQ"].map(l => (
+            <a key={l} href={`#${l.toLowerCase().replace(" ","-")}`} style={{ color: "inherit", textDecoration: "none" }}>{l}</a>
+          ))}
         </div>
-        Chirp
-      </div>
-      <div style={{ display: "flex", gap: 28, fontSize: 14, color: t.accentText }}>
-        {["Features", "Field notes", "Competitions", "FAQ"].map(l => (
-          <a key={l} href={`#${l.toLowerCase().replace(" ","-")}`} style={{ color: "inherit", textDecoration: "none" }}>{l}</a>
-        ))}
-      </div>
-      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-        <a href="#signin" style={{ color: t.accentText, fontSize: 14, textDecoration: "none" }}>Sign in</a>
-        <a href="#get" style={{
-          background: t.primary, color: "#fff", textDecoration: "none",
-          padding: "10px 18px", borderRadius: 999, fontSize: 14, fontWeight: 600,
-        }}>Get early access</a>
-      </div>
-    </nav>
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <button onClick={openModal} style={{
+            background: t.primary, color: "#fff", border: "none", cursor: "pointer",
+            padding: "10px 18px", borderRadius: 999, fontSize: 14, fontWeight: 600,
+          }}>Get early access</button>
+        </div>
+      </nav>
+
+      {modalOpen && (
+        <div onClick={closeModal} style={{
+          position: "fixed", inset: 0, zIndex: 200,
+          background: "rgba(10,20,12,0.55)", backdropFilter: "blur(6px)",
+          display: "grid", placeItems: "center", padding: 24,
+        }}>
+          <div onClick={(e) => e.stopPropagation()} style={{
+            background: t.bg, borderRadius: 24, padding: "48px 40px 40px",
+            maxWidth: 460, width: "100%", position: "relative",
+            boxShadow: "0 40px 80px -20px rgba(10,20,12,0.4)",
+          }}>
+            <button onClick={closeModal} aria-label="Close" style={{
+              position: "absolute", top: 16, right: 16,
+              background: `color-mix(in oklab, ${t.ink} 8%, transparent)`,
+              border: "none", borderRadius: "50%", width: 32, height: 32,
+              cursor: "pointer", color: t.ink, fontSize: 16, display: "grid", placeItems: "center",
+            }}>✕</button>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>
+              <div style={{ width: 36, height: 36, borderRadius: "50%", background: t.primary, display: "grid", placeItems: "center" }}>
+                <BirdMark size={18} color="#fff"/>
+              </div>
+              <span style={{ fontWeight: 700, fontSize: 18, color: t.ink }}>Pipit</span>
+            </div>
+
+            <h2 style={{ color: t.ink, fontSize: 28, fontWeight: 600, margin: "0 0 10px", letterSpacing: "-0.02em" }}>
+              Get early access
+            </h2>
+            <p style={{ color: t.accentText, fontSize: 15, lineHeight: 1.55, margin: "0 0 28px" }}>
+              Join 11,200 birders getting Pipit this summer. One email, when it's ready.
+            </p>
+
+            {sent ? (
+              <div style={{
+                background: `color-mix(in oklab, ${t.primary} 10%, transparent)`,
+                border: `1px solid color-mix(in oklab, ${t.primary} 25%, transparent)`,
+                borderRadius: 14, padding: "20px 24px",
+                color: t.primary, fontWeight: 600, fontSize: 15, textAlign: "center",
+              }}>
+                ✓ You're on the list — we'll be in touch!
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} style={{ display: "flex", gap: 10,
+                background: "#fff", padding: 8, borderRadius: 16,
+                boxShadow: `0 0 0 1px color-mix(in oklab, ${t.ink} 10%, transparent)`,
+              }}>
+                <input
+                  type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  style={{
+                    flex: 1, border: "none", outline: "none",
+                    padding: "12px 14px", fontSize: 15, color: t.ink,
+                    background: "transparent", fontFamily: "inherit",
+                  }}
+                />
+                <button type="submit" style={{
+                  background: t.primary, color: "#fff", border: "none",
+                  padding: "12px 20px", borderRadius: 10, fontSize: 15, fontWeight: 600,
+                  cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap",
+                }}>Join waitlist</button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -251,14 +352,17 @@ function Hero({ t, tw }) {
   const ref = useRef(null);
   const y = useScrollY();
   const p = Math.min(1, y / 700);
+  const isMobile = useWindowWidth() < 768;
 
   const lines = (tw.heroHeadline || "").split("\n");
 
   return (
     <section ref={ref} style={{
       position: "relative", minHeight: "100vh",
-      padding: "140px 40px 120px",
-      display: "grid", gridTemplateColumns: "1.05fr 1fr", gap: 48, alignItems: "center",
+      padding: isMobile ? "100px 24px 60px" : "140px 40px 120px",
+      display: "grid",
+      gridTemplateColumns: isMobile ? "1fr" : "1.05fr 1fr",
+      gap: 48, alignItems: "center",
       overflow: "hidden",
     }}>
       {/* soft radial glow */}
@@ -283,10 +387,10 @@ function Hero({ t, tw }) {
         </div>
 
         <h1 className={`hero-headline scale-${tw.typeScale}`} style={{
-          color: t.ink, margin: 0, letterSpacing: "-0.035em", lineHeight: 0.95,
+          color: t.ink, margin: 0, letterSpacing: "-0.035em", lineHeight: 1.05,
         }}>
           {lines.map((l, i) => (
-            <span key={i} style={{ display: "block", overflow: "hidden" }}>
+            <span key={i} style={{ display: "block", overflow: "hidden", paddingBottom: "0.28em", marginBottom: "-0.28em" }}>
               <span style={{
                 display: "inline-block",
                 transform: `translateY(${(1 - Math.min(1, (y+800-i*60)/800)) * 40}px)`,
@@ -327,7 +431,7 @@ function Hero({ t, tw }) {
       </div>
 
       {/* RIGHT: phones */}
-      <HeroPhones t={t} tw={tw} progress={p}/>
+      {!isMobile && <HeroPhones t={t} tw={tw} progress={p}/>}
     </section>
   );
 }
@@ -408,7 +512,7 @@ function Marquee({ t }) {
         {[...SPECIES, ...SPECIES, ...SPECIES].map((s, i) => (
           <span key={i} style={{
             display: "inline-flex", alignItems: "center", gap: 14,
-            fontFamily: "'Fraunces', Georgia, serif", fontStyle: "italic",
+            fontFamily: "'Satoshi-Variable', system-ui, sans-serif", fontStyle: "italic",
             fontSize: 30, color: t.primary, letterSpacing: "-0.01em",
           }}>
             <FeatherMark size={18} color={t.sage}/>
@@ -424,17 +528,18 @@ function Marquee({ t }) {
 function FeatureRow({ t, eyebrow, title, body, bullets, screen, reverse, index }) {
   const ref = useRef(null);
   const p = useElementProgress(ref);
-  // scale phone up slightly as it passes through
+  const isMobile = useWindowWidth() < 768;
   const phoneScale = 0.94 + p * 0.12;
   const phoneY = (0.5 - p) * 60;
 
   return (
     <section ref={ref} style={{
-      padding: "140px 40px", position: "relative",
-      display: "grid", gridTemplateColumns: reverse ? "1fr 1.05fr" : "1.05fr 1fr",
-      gap: 80, alignItems: "center", maxWidth: 1400, margin: "0 auto",
+      padding: isMobile ? "80px 24px" : "140px 40px", position: "relative",
+      display: "grid",
+      gridTemplateColumns: isMobile ? "1fr" : (reverse ? "1fr 1.05fr" : "1.05fr 1fr"),
+      gap: isMobile ? 40 : 80, alignItems: "center", maxWidth: 1400, margin: "0 auto",
     }}>
-      <div style={{ order: reverse ? 2 : 1 }}>
+      <div style={{ order: isMobile ? 1 : (reverse ? 2 : 1) }}>
         <Reveal>
           <div style={{
             color: t.primary, fontSize: 12, fontWeight: 700, letterSpacing: "0.14em",
@@ -442,7 +547,7 @@ function FeatureRow({ t, eyebrow, title, body, bullets, screen, reverse, index }
             display: "flex", alignItems: "center", gap: 10,
           }}>
             <span style={{
-              fontFamily: "'JetBrains Mono', monospace",
+              fontFamily: "'Satoshi-Variable', system-ui, sans-serif",
               background: `color-mix(in oklab, ${t.primary} 12%, transparent)`,
               padding: "2px 8px", borderRadius: 4,
             }}>0{index}</span>
@@ -453,7 +558,7 @@ function FeatureRow({ t, eyebrow, title, body, bullets, screen, reverse, index }
           <h2 style={{
             color: t.ink, fontSize: "clamp(40px, 5vw, 64px)",
             margin: 0, lineHeight: 1.02, letterSpacing: "-0.03em",
-            fontFamily: "'Fraunces', Georgia, serif", fontWeight: 500,
+            fontFamily: "'Satoshi-Variable', system-ui, sans-serif", fontWeight: 500,
           }}>{title}</h2>
         </Reveal>
         <Reveal delay={160}>
@@ -482,7 +587,7 @@ function FeatureRow({ t, eyebrow, title, body, bullets, screen, reverse, index }
         </Reveal>
       </div>
 
-      <div style={{ order: reverse ? 1 : 2, display: "grid", placeItems: "center", position: "relative" }}>
+      <div style={{ order: isMobile ? 2 : (reverse ? 1 : 2), display: "grid", placeItems: "center", position: "relative" }}>
         {/* decorative shape */}
         <DecorShape t={t} variant={index} progress={p}/>
         <div style={{
@@ -539,6 +644,7 @@ function DecorShape({ t, variant, progress }) {
 function StatsBand({ t }) {
   const ref = useRef(null);
   const p = useElementProgress(ref);
+  const isMobile = useWindowWidth() < 768;
   return (
     <section ref={ref} style={{
       padding: "120px 40px",
@@ -558,7 +664,7 @@ function StatsBand({ t }) {
         </Reveal>
         <Reveal delay={100}>
           <h2 style={{
-            fontFamily: "'Fraunces', Georgia, serif", fontWeight: 400,
+            fontFamily: "'Satoshi-Variable', system-ui, sans-serif", fontWeight: 400,
             fontSize: "clamp(48px, 6vw, 88px)", lineHeight: 1, margin: 0,
             letterSpacing: "-0.02em", maxWidth: 900,
           }}>
@@ -566,7 +672,7 @@ function StatsBand({ t }) {
             <em style={{ color: t.sand }}>stitched together.</em>
           </h2>
         </Reveal>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 40, marginTop: 80 }}>
+        <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, 1fr)", gap: isMobile ? 24 : 40, marginTop: 80 }}>
           {[
             { big: "2.1M", label: "sightings logged this year" },
             { big: "63", label: "regional field guides" },
@@ -576,7 +682,7 @@ function StatsBand({ t }) {
             <Reveal key={i} delay={i * 80}>
               <div style={{ borderLeft: `1px solid color-mix(in oklab, ${t.sand} 40%, transparent)`, paddingLeft: 20 }}>
                 <div style={{
-                  fontFamily: "'Fraunces', Georgia, serif", fontSize: 56,
+                  fontFamily: "'Satoshi-Variable', system-ui, sans-serif", fontSize: 56,
                   lineHeight: 1, letterSpacing: "-0.02em", color: t.sand,
                 }}>{s.big}</div>
                 <div style={{ fontSize: 14, opacity: 0.8, marginTop: 8 }}>{s.label}</div>
@@ -610,7 +716,7 @@ function FieldNotes({ t }) {
           <h2 style={{
             color: t.ink, fontSize: "clamp(40px, 5vw, 64px)",
             margin: "16px 0 0", lineHeight: 1.02, letterSpacing: "-0.03em",
-            fontFamily: "'Fraunces', Georgia, serif", fontWeight: 500, maxWidth: 800,
+            fontFamily: "'Satoshi-Variable', system-ui, sans-serif", fontWeight: 500, maxWidth: 800,
           }}>Notes from birders already in the beta.</h2>
         </Reveal>
       </div>
@@ -636,12 +742,12 @@ function FieldNotes({ t }) {
               <BirdMark size={22} color={t.primary}/>
             </div>
             <div style={{
-              fontFamily: "'JetBrains Mono', monospace", fontSize: 11,
+              fontFamily: "'Satoshi-Variable', system-ui, sans-serif", fontSize: 11,
               color: t.accentText, letterSpacing: "0.05em",
             }}>{n.date}</div>
             <div style={{ color: t.accentText, fontSize: 13, marginTop: 6 }}>{n.loc}</div>
             <h3 style={{
-              fontFamily: "'Fraunces', Georgia, serif", fontWeight: 500,
+              fontFamily: "'Satoshi-Variable', system-ui, sans-serif", fontWeight: 500,
               color: t.primary, fontSize: 30, margin: "24px 0 14px",
               lineHeight: 1.05, letterSpacing: "-0.02em",
             }}>{n.bird}</h3>
@@ -657,13 +763,14 @@ function FieldNotes({ t }) {
 function Competitions({ t }) {
   const ref = useRef(null);
   const p = useElementProgress(ref);
+  const isMobile = useWindowWidth() < 768;
   return (
     <section id="competitions" ref={ref} style={{
-      padding: "160px 40px", background: t.bgDeep, position: "relative", overflow: "hidden",
+      padding: isMobile ? "80px 24px" : "160px 40px", background: t.bgDeep, position: "relative", overflow: "hidden",
     }}>
       <div style={{
         maxWidth: 1200, margin: "0 auto",
-        display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center",
+        display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? 48 : 80, alignItems: "center",
       }}>
         <div>
           <Reveal>
@@ -675,7 +782,7 @@ function Competitions({ t }) {
             <h2 style={{
               color: t.ink, fontSize: "clamp(40px, 5vw, 64px)",
               margin: "16px 0 0", lineHeight: 1.02, letterSpacing: "-0.03em",
-              fontFamily: "'Fraunces', Georgia, serif", fontWeight: 500,
+              fontFamily: "'Satoshi-Variable', system-ui, sans-serif", fontWeight: 500,
             }}>Birding is quiet.<br/><em style={{ color: t.primary }}>Competition is optional.</em></h2>
           </Reveal>
           <Reveal delay={160}>
@@ -717,7 +824,7 @@ function Competitions({ t }) {
           </Reveal>
         </div>
 
-        <div style={{ display: "grid", placeItems: "center", position: "relative" }}>
+        {!isMobile && <div style={{ display: "grid", placeItems: "center", position: "relative" }}>
           <div style={{
             position: "absolute", width: 420, height: 420, borderRadius: "50%",
             background: `radial-gradient(circle, color-mix(in oklab, ${t.sand} 60%, transparent), transparent 70%)`,
@@ -726,7 +833,7 @@ function Competitions({ t }) {
           <div style={{ transform: `translateY(${(0.5 - p) * 40}px) rotate(${-2 + p * 4}deg)`, position: "relative" }}>
             <Phone src="assets/screen-compete.png"/>
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   );
@@ -736,12 +843,13 @@ function Competitions({ t }) {
 function Waitlist({ t }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const isMobile = useWindowWidth() < 768;
   return (
     <section id="get" style={{
-      padding: "180px 40px 140px", position: "relative", overflow: "hidden",
+      padding: isMobile ? "80px 24px" : "180px 40px 140px", position: "relative", overflow: "hidden",
       background: `linear-gradient(160deg, ${t.mist} 0%, ${t.sand} 100%)`,
     }}>
-      <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 80, alignItems: "center" }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? 48 : 80, alignItems: "center" }}>
         <div>
           <Reveal>
             <div style={{ color: t.primaryDark, fontSize: 12, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase" }}>
@@ -752,12 +860,12 @@ function Waitlist({ t }) {
             <h2 style={{
               color: t.primaryDark, fontSize: "clamp(44px, 5.5vw, 72px)",
               margin: "16px 0 0", lineHeight: 1, letterSpacing: "-0.03em",
-              fontFamily: "'Fraunces', Georgia, serif", fontWeight: 500,
+              fontFamily: "'Satoshi-Variable', system-ui, sans-serif", fontWeight: 500,
             }}>Your field journal<br/>is waiting.</h2>
           </Reveal>
           <Reveal delay={160}>
             <p style={{ color: t.primaryDark, opacity: 0.85, fontSize: 18, lineHeight: 1.6, marginTop: 24, maxWidth: 440 }}>
-              Join 11,200 birders getting Chirp in their hands this summer. We’ll send one email, when it’s ready.
+              Join 11,200 birders getting Pipit in their hands this summer. We’ll send one email, when it’s ready.
             </p>
           </Reveal>
 
@@ -786,14 +894,14 @@ function Waitlist({ t }) {
           </Reveal>
         </div>
 
-        <div style={{ display: "grid", placeItems: "center", position: "relative" }}>
+        {!isMobile && <div style={{ display: "grid", placeItems: "center", position: "relative" }}>
           <div style={{ transform: "rotate(4deg)", position: "relative", zIndex: 2 }}>
             <Phone src="assets/screen-signup.png"/>
           </div>
           <div id="signin" style={{ position: "absolute", left: -40, top: 40, transform: "rotate(-6deg)", zIndex: 1, opacity: 0.85 }}>
             <Phone src="assets/screen-signin.png" scale={0.85}/>
           </div>
-        </div>
+        </div>}
       </div>
     </section>
   );
@@ -801,29 +909,44 @@ function Waitlist({ t }) {
 
 // ---------- Footer ----------
 function Footer({ t }) {
+  const isMobile = useWindowWidth() < 768;
   return (
-    <footer style={{ background: t.ink, color: "#fff", padding: "80px 40px 40px" }}>
-      <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 40 }}>
+    <footer style={{ background: t.ink, color: "#fff", padding: isMobile ? "60px 24px 32px" : "80px 40px 40px" }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr 1fr" : "2fr 1fr 1fr 1fr", gap: isMobile ? 32 : 40 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#fff", fontWeight: 700, fontSize: 22 }}>
             <div style={{ width: 36, height: 36, borderRadius: "50%", background: "#fff", display: "grid", placeItems: "center" }}>
               <BirdMark size={20} color={t.primary}/>
             </div>
-            Chirp
+            Pipit
           </div>
           <p style={{ opacity: 0.6, fontSize: 14, marginTop: 20, maxWidth: 320, lineHeight: 1.6 }}>
             A quiet field journal for birders. Made by a small team in the northeast, with field notes from everywhere.
           </p>
         </div>
         {[
-          { h: "Product", l: ["Features", "Field notes", "Competitions", "Changelog"] },
-          { h: "Company", l: ["About", "Press kit", "Contact", "Jobs"] },
-          { h: "Legal", l: ["Privacy", "Terms", "Data ethics"] },
+          { h: "Product", l: [
+            { label: "Features", href: "#features" },
+            { label: "Field notes", href: "#field-notes" },
+            { label: "Competitions", href: "#competitions" },
+            { label: "Changelog", href: "#" },
+          ]},
+          { h: "Company", l: [
+            { label: "About", href: "#" },
+            { label: "Press kit", href: "#" },
+            { label: "Contact", href: "#" },
+            { label: "Jobs", href: "#" },
+          ]},
+          { h: "Legal", l: [
+            { label: "Privacy", href: "#" },
+            { label: "Terms", href: "#" },
+            { label: "Data ethics", href: "#" },
+          ]},
         ].map(col => (
           <div key={col.h}>
             <div style={{ fontSize: 12, letterSpacing: "0.14em", textTransform: "uppercase", opacity: 0.6, marginBottom: 16 }}>{col.h}</div>
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 10 }}>
-              {col.l.map(x => <li key={x}><a href="#" style={{ color: "#fff", opacity: 0.85, textDecoration: "none", fontSize: 14 }}>{x}</a></li>)}
+              {col.l.map(x => <li key={x.label}><a href={x.href} style={{ color: "#fff", opacity: 0.85, textDecoration: "none", fontSize: 14 }}>{x.label}</a></li>)}
             </ul>
           </div>
         ))}
@@ -831,9 +954,11 @@ function Footer({ t }) {
       <div style={{
         maxWidth: 1200, margin: "60px auto 0", paddingTop: 24,
         borderTop: "1px solid rgba(255,255,255,0.1)",
-        display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6,
+        display: "flex", flexDirection: isMobile ? "column" : "row",
+        justifyContent: "space-between", gap: isMobile ? 8 : 0,
+        fontSize: 12, opacity: 0.6,
       }}>
-        <div>© 2026 Chirp Studio. All sightings belong to the birders.</div>
+        <div>© 2026 Pipit Studio. All sightings belong to the birders.</div>
         <div>Made with binoculars, in Brooklyn.</div>
       </div>
     </footer>
@@ -853,14 +978,14 @@ function App() {
     root.style.setProperty("--bg", t.bg);
     root.style.setProperty("--ink", t.ink);
     root.style.setProperty("--primary", t.primary);
-    root.style.setProperty("--heroFont", tw.typeScale === "editorial" ? "'Fraunces', Georgia, serif" : "'Inter Tight', Inter, system-ui, sans-serif");
+    root.style.setProperty("--heroFont", "'Satoshi-Variable', system-ui, sans-serif");
     root.style.setProperty("--heroWeight", tw.typeScale === "editorial" ? "500" : "800");
   }, [tw, t]);
 
   return (
     <div style={{
       background: t.bg, color: t.ink,
-      fontFamily: "'Inter', system-ui, sans-serif",
+      fontFamily: "'Satoshi-Variable', system-ui, sans-serif",
       minHeight: "100vh", position: "relative",
     }}>
       {tw.grainTexture && <div className="grain" aria-hidden/>}
@@ -898,7 +1023,7 @@ function App() {
           t={t} index={3}
           eyebrow="Your profile"
           title="Your life list, finally in one place."
-          body="Carry years of sightings into Chirp — from eBird exports, spreadsheets, or the back of a notebook. Your list is yours, and it stays that way."
+          body="Carry years of sightings into Pipit — from eBird exports, spreadsheets, or the back of a notebook. Your list is yours, and it stays that way."
           bullets={[
             "Import from eBird, Merlin, or CSV",
             "Lifetime counts per region and season",
@@ -916,7 +1041,7 @@ function App() {
         t={t} index={4}
         eyebrow="Explore"
         title="A map drawn by the people who walk it."
-        body="Every hotspot, trail, and sighting pin in Chirp comes from birders on the ground. No ads, no corporate 'featured locations' — just the places worth a 5am drive."
+        body="Every hotspot, trail, and sighting pin in Pipit comes from birders on the ground. No ads, no corporate 'featured locations' — just the places worth a 5am drive."
         bullets={[
           "Nearby birding hotspots, ranked by recent activity",
           "Nature trails from local naturalist societies",
@@ -961,8 +1086,8 @@ function App() {
             onChange={(v) => setTweak("scrollMotion", v)}/>
           <TweakRadio label="Type scale" value={tw.typeScale}
             options={[
-              { value: "editorial", label: "Serif" },
-              { value: "bold-sans", label: "Bold sans" },
+              { value: "editorial", label: "Classic" },
+              { value: "bold-sans", label: "Bold" },
             ]}
             onChange={(v) => setTweak("typeScale", v)}/>
         </TweakSection>

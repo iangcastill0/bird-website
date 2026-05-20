@@ -17,7 +17,7 @@ const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "showBirdMarquee": true,
   "grainTexture": true,
   "heroHeadline": "Keep a journal\nof every bird\nyou meet.",
-  "heroSub": "Chirp is a quiet field companion for birders. Log sightings, track streaks, and compete with fellow watchers — offline or on the trail."
+  "heroSub": "Pipit is a quiet field companion for birders. Log sightings, track streaks, and compete with fellow watchers — offline or on the trail."
 }/*EDITMODE-END*/;
 
 // ---------- Themes ----------
@@ -240,7 +240,7 @@ function Nav({ t }) {
         }}>
           <BirdMark size={18} color={t.primary}/>
         </div>
-        Chirp
+        Pipit
       </div>
       <div style={{ display: "flex", gap: 28, fontSize: 14, color: t.accentText }}>
         {["Features", "Field notes", "Competitions", "FAQ"].map(l => (
@@ -769,7 +769,7 @@ function Waitlist({ t }) {
           </Reveal>
           <Reveal delay={160}>
             <p style={{ color: t.primaryDark, opacity: 0.85, fontSize: 18, lineHeight: 1.6, marginTop: 24, maxWidth: 440 }}>
-              Join 11,200 birders getting Chirp in their hands this summer. We’ll send one email, when it’s ready.
+              Join 11,200 birders getting Pipit in their hands this summer. We’ll send one email, when it’s ready.
             </p>
           </Reveal>
 
@@ -821,7 +821,7 @@ function Footer({ t }) {
             <div style={{ width: 36, height: 36, borderRadius: "50%", background: "#fff", display: "grid", placeItems: "center" }}>
               <BirdMark size={20} color={t.primary}/>
             </div>
-            Chirp
+            Pipit
           </div>
           <p style={{ opacity: 0.6, fontSize: 14, marginTop: 20, maxWidth: 320, lineHeight: 1.6 }}>
             A quiet field journal for birders. Made by a small team in the northeast, with field notes from everywhere.
@@ -845,7 +845,7 @@ function Footer({ t }) {
         borderTop: "1px solid rgba(255,255,255,0.1)",
         display: "flex", justifyContent: "space-between", fontSize: 12, opacity: 0.6,
       }}>
-        <div>© 2026 Chirp Studio. All sightings belong to the birders.</div>
+        <div>© 2026 Pipit Studio. All sightings belong to the birders.</div>
         <div>Made with binoculars, in Brooklyn.</div>
       </div>
     </footer>
@@ -910,7 +910,7 @@ function App() {
           t={t} index={3}
           eyebrow="Your profile"
           title="Your life list, finally in one place."
-          body="Carry years of sightings into Chirp — from eBird exports, spreadsheets, or the back of a notebook. Your list is yours, and it stays that way."
+          body="Carry years of sightings into Pipit — from eBird exports, spreadsheets, or the back of a notebook. Your list is yours, and it stays that way."
           bullets={[
             "Import from eBird, Merlin, or CSV",
             "Lifetime counts per region and season",
@@ -928,7 +928,7 @@ function App() {
         t={t} index={4}
         eyebrow="Explore"
         title="A map drawn by the people who walk it."
-        body="Every hotspot, trail, and sighting pin in Chirp comes from birders on the ground. No ads, no corporate 'featured locations' — just the places worth a 5am drive."
+        body="Every hotspot, trail, and sighting pin in Pipit comes from birders on the ground. No ads, no corporate 'featured locations' — just the places worth a 5am drive."
         bullets={[
           "Nearby birding hotspots, ranked by recent activity",
           "Nature trails from local naturalist societies",

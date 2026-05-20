@@ -1,0 +1,21 @@
+# Uploaded/raw reference screenshots (large binaries, not source)
+project/uploads/
+
+# Font files (large binaries, can be re-downloaded)
+project/assets/Satoshi_Complete/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Node (if a build step is ever added)
+node_modules/
+dist/
+.env
+.env.local
